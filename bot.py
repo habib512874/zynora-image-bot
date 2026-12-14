@@ -90,8 +90,13 @@ def make_image(prompt):
            "--steps", "1", "--cfg-scale", "1", "-t", "2", "-o", out, "-v"]
     log("generating:", prompt)
     t0 = time.time()
-    subprocess.run(cmd, check=True, timeout=600,
-                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    env = dict(os.environ)
+    env["LD_LIBRARY_PATH"] = SD_DIR + ":" + env.get("LD_LIBRARY_PATH", "")
+    r = subprocess.run(cmd, timeout=600, env=env,
+                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    if r.returncode != 0:
+        log("sd-cli output:", r.stdout.decode("utf-8", "replace")[-1500:])
+        raise RuntimeError("sd-cli exit %s" % r.returncode)
     log("generated in %.1fs" % (time.time() - t0))
     with open(out, "rb") as f:
         return f.read()
