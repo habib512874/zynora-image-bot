@@ -87,7 +87,7 @@ def tg(method, payload=None, files=None):
 def make_image(prompt):
     out = os.path.join(BASE, "out.png")
     cmd = [SD_CLI, "-m", MODEL, "-p", prompt, "-W", "512", "-H", "512",
-           "--steps", "1", "--cfg-scale", "1", "-t", "2", "-o", out, "-v"]
+           "--steps", "1", "--cfg-scale", "1", "-t", "2", "--mmap", "-o", out, "-v"]
     log("generating:", prompt)
     t0 = time.time()
     env = dict(os.environ)
